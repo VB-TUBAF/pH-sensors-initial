@@ -1,0 +1,310 @@
+[
+  {
+    "id": "8739f20cf0a24bb4",
+    "type": "tab",
+    "label": "IX | pH dashboard",
+    "disabled": false,
+    "info": "Standalone local-only touchscreen dashboard at /ix-ph. Stop old pH flows or external scripts before use. Uses standard Node-RED nodes and i2c-tools. No palette installation."
+  },
+  {
+    "id": "51af82c93abd46a6",
+    "type": "comment",
+    "z": "8739f20cf0a24bb4",
+    "name": "Open http://localhost:1880/ix-ph on Pi. Stop competing I2C polling.",
+    "info": "Two sensors; serialized transactions; local browser only; manual temperature and project verification limit.",
+    "x": 390,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "adb1cbbef9af4b17",
+    "type": "inject",
+    "z": "8739f20cf0a24bb4",
+    "name": "Schedule measurements (1 s)",
+    "props": [
+      {
+        "p": "kind",
+        "v": "tick",
+        "vt": "str"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.5",
+    "topic": "",
+    "x": 180,
+    "y": 110,
+    "wires": [
+      [
+        "5c8934e5cfaa440f"
+      ]
+    ]
+  },
+  {
+    "id": "5995f1e64e7c4e9f",
+    "type": "http in",
+    "z": "8739f20cf0a24bb4",
+    "name": "GET /ix-ph",
+    "url": "/ix-ph",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 155,
+    "y": 190,
+    "wires": [
+      [
+        "3e1c5c4a7fb64d7a"
+      ]
+    ]
+  },
+  {
+    "id": "3e1c5c4a7fb64d7a",
+    "type": "function",
+    "z": "8739f20cf0a24bb4",
+    "name": "Local only · page",
+    "func": "const req=msg.req;const ip=req?.socket?.remoteAddress;const host=String(req?.headers?.host||'');const origin=req?.headers?.origin;const loop=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(ip);const validHost=/^(localhost|127\\.0\\.0\\.1|\\[::1\\])(:\\d+)?$/i.test(host);if(!loop||!validHost||(origin&&origin!=='http://'+host&&origin!=='https://'+host)){msg.statusCode=403;msg.headers={'Content-Type':'text/plain'};msg.payload='Local Raspberry Pi browser only';return [null,msg];}if(req.method==='POST'&&!String(req.headers['content-type']||'').toLowerCase().startsWith('application/json')){msg.statusCode=415;msg.payload='JSON required';return [null,msg];}msg.kind=\"page\";return [msg,null];",
+    "outputs": 2,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 190,
+    "wires": [
+      [
+        "ca6f524555314dc1"
+      ],
+      [
+        "f9bc58a7a3f64373"
+      ]
+    ]
+  },
+  {
+    "id": "2f0416394abb4c12",
+    "type": "http in",
+    "z": "8739f20cf0a24bb4",
+    "name": "GET /ix-ph/state",
+    "url": "/ix-ph/state",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 155,
+    "y": 250,
+    "wires": [
+      [
+        "76943290919b4348"
+      ]
+    ]
+  },
+  {
+    "id": "76943290919b4348",
+    "type": "function",
+    "z": "8739f20cf0a24bb4",
+    "name": "Local only · state",
+    "func": "const req=msg.req;const ip=req?.socket?.remoteAddress;const host=String(req?.headers?.host||'');const origin=req?.headers?.origin;const loop=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(ip);const validHost=/^(localhost|127\\.0\\.0\\.1|\\[::1\\])(:\\d+)?$/i.test(host);if(!loop||!validHost||(origin&&origin!=='http://'+host&&origin!=='https://'+host)){msg.statusCode=403;msg.headers={'Content-Type':'text/plain'};msg.payload='Local Raspberry Pi browser only';return [null,msg];}if(req.method==='POST'&&!String(req.headers['content-type']||'').toLowerCase().startsWith('application/json')){msg.statusCode=415;msg.payload='JSON required';return [null,msg];}msg.kind=\"state\";return [msg,null];",
+    "outputs": 2,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 250,
+    "wires": [
+      [
+        "5c8934e5cfaa440f"
+      ],
+      [
+        "f9bc58a7a3f64373"
+      ]
+    ]
+  },
+  {
+    "id": "d55cd303ab06407b",
+    "type": "http in",
+    "z": "8739f20cf0a24bb4",
+    "name": "POST /ix-ph/action",
+    "url": "/ix-ph/action",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 155,
+    "y": 310,
+    "wires": [
+      [
+        "f26e134f376743d5"
+      ]
+    ]
+  },
+  {
+    "id": "f26e134f376743d5",
+    "type": "function",
+    "z": "8739f20cf0a24bb4",
+    "name": "Local only · action",
+    "func": "const req=msg.req;const ip=req?.socket?.remoteAddress;const host=String(req?.headers?.host||'');const origin=req?.headers?.origin;const loop=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(ip);const validHost=/^(localhost|127\\.0\\.0\\.1|\\[::1\\])(:\\d+)?$/i.test(host);if(!loop||!validHost||(origin&&origin!=='http://'+host&&origin!=='https://'+host)){msg.statusCode=403;msg.headers={'Content-Type':'text/plain'};msg.payload='Local Raspberry Pi browser only';return [null,msg];}if(req.method==='POST'&&!String(req.headers['content-type']||'').toLowerCase().startsWith('application/json')){msg.statusCode=415;msg.payload='JSON required';return [null,msg];}msg.kind=\"action\";return [msg,null];",
+    "outputs": 2,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 390,
+    "y": 310,
+    "wires": [
+      [
+        "5c8934e5cfaa440f"
+      ],
+      [
+        "f9bc58a7a3f64373"
+      ]
+    ]
+  },
+  {
+    "id": "ca6f524555314dc1",
+    "type": "template",
+    "z": "8739f20cf0a24bb4",
+    "name": "Touchscreen dashboard HTML",
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "html",
+    "syntax": "plain",
+    "template": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>IX | pH maintenance</title><style>\n:root{color-scheme:light;--ink:#172b3a;--muted:#526777;--line:#d5e0e6;--teal:#086c72;--bg:#edf3f5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}header{background:#173849;color:white;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:21px;margin:0}header small{color:#d2e4e9}main{max-width:1450px;margin:auto;padding:14px 18px}.intro{margin:0 0 12px;color:var(--muted)}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:white;border:1px solid var(--line);border-radius:11px;padding:15px;box-shadow:0 2px 6px #1738490b}.heading,.row,.readline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.heading h2{margin:0;font-size:19px}.muted,small{color:var(--muted)}.reading{font-size:44px;font-weight:650;letter-spacing:-1.6px;font-variant-numeric:tabular-nums;color:var(--teal);line-height:1.15}.reading small{font-size:17px;font-weight:500;letter-spacing:0}.readline{margin:10px 0 4px;align-items:end}.tag{border-radius:6px;padding:5px 9px;background:#e8eff3;font-size:13px;font-weight:600}.good{color:#136449;background:#e5f4ec}.warn{color:#915a03;background:#fff2da}.bad{color:#9e2934;background:#fdebee}.section{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.section h3{margin:0 0 8px;font-size:15px}.field{display:flex;align-items:center;gap:7px;flex-wrap:wrap}label{font-size:13px;font-weight:550;color:var(--muted)}input,select,button{font:inherit;border:1px solid #aebfc8;border-radius:6px;min-height:40px;padding:7px 10px;background:white;color:var(--ink)}input[type=number]{width:89px}button{cursor:pointer;font-weight:600;touch-action:manipulation}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button.mid{background:#e8f5ed;color:#216b46;border-color:#a6cdb5}button.low{background:#fceced;color:#9c3440;border-color:#e4bac0}button.high{background:#eaf1fc;color:#245a98;border-color:#b1c6e8}.buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}.buttons.two{grid-template-columns:repeat(2,minmax(0,1fr))}.buttons button{padding:8px 4px}.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}.metric{background:#f3f7f8;border-radius:6px;padding:7px;min-width:0}.metric small{display:block;font-size:11px}.metric strong{font-size:16px;font-variant-numeric:tabular-nums}.message,.result{padding:8px 10px;border-radius:6px;margin-top:7px;min-height:36px;font-size:13px;overflow-wrap:anywhere;background:#f0f5f7}.result.good{background:#e5f4ec}.result.bad{background:#fdebee}.result.warn{background:#fff2da}.fine{font-size:12px;line-height:1.4;margin:6px 0;color:var(--muted)}.foot{font-size:12px;color:var(--muted);margin:12px 0}#connection{font-size:13px;text-align:right}.spark{width:125px;height:34px}.inline{display:inline-flex;align-items:center;gap:5px}.inline input{min-height:0;width:17px;height:17px}.error{color:#9e2934}.field label{white-space:nowrap}@media(max-width:850px){.columns{grid-template-columns:1fr}main{padding:10px}.reading{font-size:38px}}@media(max-width:450px){.meta{grid-template-columns:repeat(2,1fr)}header{padding:10px}.buttons{grid-template-columns:1fr}}\n</style></head><body><header><div><h1>IX | pH maintenance</h1><small>Atlas Scientific EZO-pH · I²C bus 1</small></div><div id=\"connection\">Connecting...</div></header><main><p class=\"intro\">Live readings, manual temperature compensation, three-point calibration and independent buffer verification. Isolate probes from the process before maintenance.</p><div class=\"columns\" id=\"panels\"></div><p class=\"foot\">Calibration values are saved in the EZO circuits. Manual temperature must be reapplied after power loss; the dashboard requires it after a flow restart. No pH data or history is stored permanently. The stability window (5 readings, range ≤ 0.020 pH) and verification limit (default 0.050 pH) are project settings, not Atlas Scientific acceptance specifications. Use fresh, unexpired buffers and actual liquid temperature; never use the indicated stability alone to infer that a probe has equilibrated.</p></main><script>\n'use strict';\nconst base=location.pathname.replace(/\\/$/,'');let state=null,connected=false;\nconst table=[[0,9.52],[5,9.45],[10,9.38],[15,9.32],[20,9.26],[25,9.21],[30,9.16],[35,9.11],[40,9.06],[45,9.03],[50,8.99],[55,8.96],[60,8.93],[70,8.88],[80,8.83],[90,8.79],[95,8.77]];\nconst $=id=>document.getElementById(id);const el=(i,k)=>$(k+i);const fmt=(n,d=3)=>Number.isFinite(n)?n.toFixed(d):'--';const read=(i,k)=>el(i,k).value.trim()===''?NaN:Number(el(i,k).value);\nfunction corrected(t){if(!Number.isFinite(t)||t<0||t>95)return null;for(let i=1;i<table.length;i++)if(t<=table[i][0]){let [a,b]=table[i-1],[c,d]=table[i];return b+(t-a)*(d-b)/(c-a);}return null;}\nfor(const i of [1,2]){const card=document.createElement('section');card.className='card';card.innerHTML=`<div class=\"heading\"><div><h2>pH sensor ${i}</h2><small>Slot ${i} · ${i===1?'0x63':'0x6E'}</small></div><label class=\"inline\"><input type=\"checkbox\" id=\"enabled${i}\" checked> Monitoring</label></div>\n<div class=\"readline\"><div class=\"reading\"><span id=\"ph${i}\">--</span> <small>pH</small></div><div><span class=\"tag\" id=\"stability${i}\">Waiting</span><div class=\"fine\" id=\"age${i}\">No reading</div></div></div><div class=\"message\" id=\"message${i}\">Waiting for connection</div>\n<div class=\"section\"><h3>1 · Temperature compensation</h3><div class=\"field\"><label for=\"temp${i}\">Liquid °C</label><input id=\"temp${i}\" type=\"number\" min=\"0\" max=\"95\" step=\"0.1\" value=\"21.5\"><button class=\"primary\" id=\"apply${i}\">Apply</button><span id=\"applied${i}\" class=\"muted\">Not applied</span></div><div class=\"fine\" id=\"corrected${i}\">Alkaline target at entered temperature: 9.245</div></div>\n<div class=\"section\"><h3>2 · Calibrate</h3><div class=\"field\"><label for=\"midval${i}\">Mid pH</label><input type=\"number\" id=\"midval${i}\" step=\"0.001\" min=\"6\" max=\"8\" value=\"7.00\"><label for=\"lowval${i}\">Low pH</label><input type=\"number\" id=\"lowval${i}\" step=\"0.001\" min=\"0\" max=\"6\" value=\"4.01\"></div><div class=\"buttons\"><button id=\"mid${i}\" class=\"mid\">1 · Calibrate 7</button><button id=\"low${i}\" class=\"low\">2 · Calibrate 4.01</button><button id=\"high${i}\" class=\"high\">3 · Calibrate 9.21</button></div><div class=\"fine\" id=\"sequence${i}\">Start with the midpoint. Rinse, immerse and wait 1–2 minutes or longer until stable before each point. Mid/low targets editable using their bottle tables.</div><div class=\"buttons two\"><button id=\"status${i}\">Check calibration</button><button id=\"slope${i}\">Check slope</button></div><div class=\"meta\"><div class=\"metric\"><small>Stored points</small><strong id=\"points${i}\">--</strong></div><div class=\"metric\"><small>Acid slope %</small><strong id=\"acid${i}\">--</strong></div><div class=\"metric\"><small>Base slope %</small><strong id=\"baseslope${i}\">--</strong></div><div class=\"metric\"><small>Offset mV</small><strong id=\"offset${i}\">--</strong></div></div></div>\n<div class=\"section\"><h3>3 · Is calibration necessary?</h3><div class=\"field\"><label for=\"ref${i}\">Standard</label><select id=\"ref${i}\"><option value=\"mid\">pH 7 (mid)</option><option value=\"low\">pH 4.01 (low)</option><option value=\"high\">pH 9.21 (corrected)</option><option value=\"custom\">Other standard</option></select><input id=\"custom${i}\" type=\"number\" min=\"0\" max=\"14\" step=\"0.001\" value=\"7.000\" hidden aria-label=\"Custom standard pH\"></div><div class=\"field\" style=\"margin-top:7px\"><label for=\"limit${i}\">Limit (pH)</label><input id=\"limit${i}\" type=\"number\" min=\"0.005\" max=\"1\" step=\"0.001\" value=\"0.050\"><button id=\"verify${i}\" class=\"primary\">Check accuracy</button><small id=\"refvalue${i}\"></small></div><div class=\"result\" id=\"verification${i}\">No verification yet. Use a fresh standard.</div><div class=\"fine\">Instrument specification ±0.002 pH; alkaline buffer tolerance ±0.020 pH. A pass applies only to the tested standard.</div></div><div class=\"fine error\" id=\"clienterror${i}\" role=\"alert\"></div>`;$('panels').append(card);\n for(const k of ['temp','midval','lowval','ref','custom'])el(i,k).addEventListener('input',()=>render());\n el(i,'enabled').addEventListener('change',()=>action(i,'enable',{value:el(i,'enabled').checked}));\n el(i,'apply').onclick=()=>action(i,'temperature',{value:read(i,'temp')});\n for(const k of ['status','slope'])el(i,k).onclick=()=>action(i,k);\n for(const k of ['mid','low','high'])el(i,k).onclick=()=>{const s=state?.sensors[i-1];const v=k==='high'?s?.high:read(i,k+'val');if(!Number.isFinite(v))return;if(confirm(`Sensor ${i}: confirm the probe is in the correct pH ${fmt(v)} buffer and has equilibrated. ${k==='mid'?'Midpoint calibration clears earlier low and high points. ':''}Proceed?`))action(i,k,{value:v,confirm:true});};\n el(i,'verify').onclick=()=>{const r=el(i,'ref').value;const value=r==='custom'?read(i,'custom'):r==='mid'?read(i,'midval'):r==='low'?read(i,'lowval'):null;if(confirm(`Sensor ${i}: confirm probe is in the fresh verification standard at the applied liquid temperature. Five new stable readings will be collected.`))action(i,'verify',{reference:r,value,limit:read(i,'limit')});};\n}\nconst pending=new Set();async function action(i,a,extra={}){if(pending.has(i))return;pending.add(i);el(i,'clienterror').textContent='';render();try{const r=await fetch(base+'/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sensor:i,action:a,...extra})});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Command rejected');}catch(e){el(i,'clienterror').textContent=e.message;}finally{pending.delete(i);await refresh();}}\nfunction render(){for(const i of [1,2]){const s=state?.sensors[i-1];const t=read(i,'temp'),mid=read(i,'midval'),low=read(i,'lowval'),r=el(i,'ref').value;el(i,'custom').hidden=r!=='custom';el(i,'corrected').textContent='Alkaline target at entered temperature: '+fmt(corrected(t))+' pH';el(i,'mid').textContent='1 · Calibrate '+fmt(mid,mid===7?2:3);el(i,'low').textContent='2 · Calibrate '+fmt(low,low===4.01?2:3);el(i,'high').textContent='3 · Calibrate 9.21 ('+fmt(s?.high)+')';const ref=r==='high'?s?.high:r==='mid'?mid:r==='low'?low:read(i,'custom');el(i,'refvalue').textContent='Target: '+fmt(ref);if(!s){for(const k of ['enabled','apply','mid','low','high','status','slope','verify'])el(i,k).disabled=true;continue;}\n const fresh=connected&&s.last!==null&&state.serverTime-s.last<10000&&!s.error&&s.enabled;const age=s.last===null?null:Math.max(0,Math.floor((state.serverTime-s.last)/1000));el(i,'ph').textContent=fmt(s.pH);el(i,'ph').style.color=fresh?'':'#71808a';el(i,'age').textContent=age===null?'No reading':(fresh?'Updated ':'Last reading ')+age+' s ago';const tag=el(i,'stability');tag.textContent=!connected?'Offline':!s.enabled?'Paused':!fresh?'No fresh reading':s.stable?'Stable':'Settling';tag.className='tag '+(connected&&fresh&&s.stable?'good':'warn');el(i,'message').textContent=s.error?s.message+' · '+s.error:s.message;el(i,'message').className='message'+(s.error?' bad':'');el(i,'enabled').checked=s.enabled;el(i,'applied').textContent=s.temperature===null?'Not applied':'Applied: '+fmt(s.temperature,2)+' °C';el(i,'points').textContent=s.points===null?'--':s.points+' / 3';el(i,'acid').textContent=fmt(s.slope?.acid,1);el(i,'baseslope').textContent=fmt(s.slope?.base,1);el(i,'offset').textContent=fmt(s.slope?.offset,2);el(i,'sequence').textContent='Session: '+s.sequence+'/3 points. Rinse, immerse in the correct buffer, wait 1–2 min or longer until stable. Midpoint resets low/high.';\n const q=s.verification,out=el(i,'verification');out.className='result';if(!q)out.textContent='No verification yet. Use a fresh standard.';else if(q.state==='running'){out.classList.add('warn');out.textContent=`Collecting fresh stable readings: ${q.samples.length}/5 · target ${fmt(q.reference)}. Rolling window may continue if unstable.`;}else if(q.state==='timeout'){out.classList.add('warn');out.textContent='Inconclusive: no stable window in 120 seconds. Check probe and repeat.';}else{out.classList.add(q.state==='pass'?'good':'bad');out.textContent=`${q.state==='pass'?'No recalibration indicated at this standard.':'Recalibration advised if repeat check confirms deviation.'} Mean ${fmt(q.mean)} · target ${fmt(q.reference)} · deviation ${fmt(q.deviation)} · limit ${fmt(q.limit)} pH.`;}\n const busy=!connected||pending.has(i)||s.busy||q?.state==='running';const blocked=busy||!s.enabled;const applied=s.temperature!==null&&Math.abs(t-s.temperature)<0.00001;el(i,'enabled').disabled=!connected||pending.has(i)||s.busy;el(i,'apply').disabled=blocked||!Number.isFinite(t)||t<0||t>95;el(i,'status').disabled=blocked;el(i,'slope').disabled=blocked;const calblocked=blocked||!applied||!fresh||!s.stable;el(i,'mid').disabled=calblocked||!Number.isFinite(mid)||mid<6||mid>8;el(i,'low').disabled=calblocked||s.sequence<1||!Number.isFinite(low)||low<0||low>6;el(i,'high').disabled=calblocked||s.sequence<2;el(i,'verify').disabled=blocked||!applied||!Number.isFinite(ref)||ref<0||ref>14;\n }}\nlet refreshing=false;async function refresh(){if(refreshing)return;refreshing=true;try{const r=await fetch(base+'/state',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const next=await r.json();if(!state){for(const s of next.sensors){if(Number.isFinite(s.temperature))el(s.id,'temp').value=s.temperature;}}state=next;connected=true;$('connection').textContent='Local controller connected';}catch(e){connected=false;$('connection').textContent='Controller unavailable';}finally{refreshing=false;render();}}\nrender();refresh();setInterval(refresh,1000);\n</script></body></html>\n",
+    "output": "str",
+    "x": 660,
+    "y": 190,
+    "wires": [
+      [
+        "f9bc58a7a3f64373"
+      ]
+    ]
+  },
+  {
+    "id": "5c8934e5cfaa440f",
+    "type": "function",
+    "z": "8739f20cf0a24bb4",
+    "name": "pH scheduler + calibration + verification",
+    "func": "const table=[[0,9.52],[5,9.45],[10,9.38],[15,9.32],[20,9.26],[25,9.21],[30,9.16],[35,9.11],[40,9.06],[45,9.03],[50,8.99],[55,8.96],[60,8.93],[70,8.88],[80,8.83],[90,8.79],[95,8.77]];\nconst now=Date.now();\nconst newSensor=(id,address)=>({id,address,enabled:true,pH:null,last:null,history:[],temperature:null,points:null,slope:null,sequence:0,message:'Waiting for readings',error:null,verification:null,next:0});\nlet st=context.get('state');\nif(!st) st={sensors:[newSensor(1,'0x63'),newSensor(2,'0x6e')],queue:[],active:null,serial:0,turn:0};\nfunction high(t){if(!Number.isFinite(t)||t<0||t>95)return null;for(let i=1;i<table.length;i++){if(t<=table[i][0]){let [a,b]=table[i-1],[c,d]=table[i];return Number((b+(t-a)*(d-b)/(c-a)).toFixed(3));}}return null;}\nfunction stable(s){return s.history.length>=5&&now-s.history[s.history.length-1].time<10000&&Math.max(...s.history.map(x=>x.ph))-Math.min(...s.history.map(x=>x.ph))<=0.02000001;}\nfunction view(){return {sensors:st.sensors.map(s=>({id:s.id,address:s.address,enabled:s.enabled,pH:s.pH,last:s.last,history:s.history,stable:stable(s),temperature:s.temperature,high:high(s.temperature),points:s.points,slope:s.slope,sequence:s.sequence,message:s.message,error:s.error,verification:s.verification,busy:!!(st.active&&st.active.id===s.id&&st.active.action!=='read')||st.queue.some(q=>q.id===s.id)})),table,serverTime:now};}\nfunction save(){context.set('state',st);}\nfunction reply(status,payload){msg.statusCode=status;msg.headers={'Content-Type':'application/json','Cache-Control':'no-store'};msg.payload=payload;save();node.send([null,msg]);}\nfunction err(s,job,reason){s.error=reason;s.message=job.action+': '+reason;if(job.action==='read'){s.history=[];if(s.verification?.state==='running')s.verification.samples=[];}else if(job.action==='temperature'){s.temperature=null;s.history=[];s.verification=null;}else if(['mid','low','high'].includes(job.action)){s.points=null;s.slope=null;s.sequence=0;s.history=[];s.verification=null;}s.next=now+3000;}\nfunction target(s,p){if(p.reference==='high')return high(s.temperature);if(p.reference==='mid'||p.reference==='low'||p.reference==='custom')return p.value;return null;}\nfunction dispatch(){if(st.active)return;let j=st.queue.shift();if(!j){for(let i=0;i<2;i++){let idx=(st.turn+i)%2,s=st.sensors[idx];if(s.enabled&&now>=s.next){j={id:s.id,action:'read',cmd:'R',count:16};st.turn=(idx+1)%2;break;}}}if(!j)return;let s=st.sensors[j.id-1];j.token=++st.serial;j.started=now;st.active=j;const hex=Array.from(Buffer.from(j.cmd,'ascii'),b=>'0x'+b.toString(16).padStart(2,'0')).join(' ');const shell='i2ctransfer -y 1 w'+j.cmd.length+'@'+s.address+' '+hex+' && sleep 1.2 && i2ctransfer -y 1 r'+j.count+'@'+s.address;save();node.send([{payload:\"'\"+shell+\"'\",job:j.token},null]);}\nif(msg.kind==='state'){reply(200,view());return null;}\nif(msg.kind==='action'){\n const p=msg.payload||{},s=st.sensors.find(x=>x.id===p.sensor),a=p.action;\n if(!s){reply(400,{error:'Invalid sensor'});return null;}\n if(a==='enable'){if(typeof p.value!=='boolean'){reply(400,{error:'Invalid switch value'});return null;}if(!p.value&&(st.queue.some(q=>q.id===s.id)||(st.active?.id===s.id&&st.active.action!=='read'))){reply(409,{error:'Wait for the pending command'});return null;}s.enabled=p.value;s.history=[];s.pH=null;s.last=null;s.verification=null;s.error=null;s.message=p.value?'Monitoring resumed':'Monitoring paused';s.next=0;reply(200,{ok:true});dispatch();return null;}\n if(!s.enabled){reply(409,{error:'Enable monitoring first'});return null;}\n if(st.queue.some(q=>q.id===s.id)||(st.active?.id===s.id&&st.active.action!=='read')||s.verification?.state==='running'){reply(409,{error:'Sensor busy; wait for completion'});return null;}\n if(a==='verify'){\n  const ref=target(s,p),limit=p.limit;\n  if(s.temperature===null||typeof ref!=='number'||!Number.isFinite(ref)||ref<0||ref>14||typeof limit!=='number'||!Number.isFinite(limit)||limit<0.005||limit>1){reply(400,{error:'Apply temperature and enter a valid reference and threshold (0.005 to 1 pH)'});return null;}\n  s.verification={state:'running',reference:ref,limit,temperature:s.temperature,samples:[],started:now};s.message='Verification: collecting 5 fresh stable readings';s.next=0;reply(200,{ok:true});dispatch();return null;\n }\n let j={id:s.id,action:a,count:2};\n if(a==='temperature'){\n  if(typeof p.value!=='number'||!Number.isFinite(p.value)||p.value<0||p.value>95){reply(400,{error:'Temperature must be between 0 and 95 C'});return null;}\n  j.value=Number(p.value.toFixed(2));j.cmd='T,'+j.value.toFixed(2);\n }else if(a==='status'){j.cmd='Cal,?';j.count=16;}\n else if(a==='slope'){j.cmd='Slope,?';j.count=32;}\n else if(['mid','low','high'].includes(a)){\n  if(p.confirm!==true||s.temperature===null||!stable(s)){reply(409,{error:'Apply temperature, confirm correct buffer and wait for 5 stable readings'});return null;}\n  if((a==='low'&&s.sequence<1)||(a==='high'&&s.sequence<2)){reply(409,{error:'Complete midpoint, then low, then high in this session'});return null;}\n  const v=a==='high'?high(s.temperature):p.value;const range={mid:[6,8],low:[0,6],high:[8,14]}[a];\n  if(typeof v!=='number'||!Number.isFinite(v)||v<range[0]||v>range[1]){reply(400,{error:'Invalid buffer pH'});return null;}\n  j.cmd='Cal,'+a+','+v.toFixed(3);j.value=v;\n }else{reply(400,{error:'Unknown action'});return null;}\n s.message='Queued: '+j.cmd;s.error=null;st.queue.push(j);reply(202,{ok:true});dispatch();return null;\n}\nif(msg.kind==='stdout'||msg.kind==='rc'){\n const j=st.active;if(!j||j.token!==msg.job)return null;const s=st.sensors[j.id-1];\n if(msg.kind==='rc'&&Number(msg.payload?.code??msg.payload)===0)return null;\n st.active=null;\n if(msg.kind==='rc'){err(s,j,'I2C command failed; check wiring, permissions or bus lock');}\n else {\n  const words=String(msg.payload).trim().split(/\\s+/);let b=words.every(x=>/^0x[0-9a-f]{2}$/i.test(x))?Buffer.from(words.map(x=>parseInt(x,16))):null;\n  if(!b||b.length<1||b[0]!==1){err(s,j,!b?'Invalid response':({2:'EZO rejected command',254:'EZO still processing; check status before retrying',255:'No data'})[b[0]]||'EZO response '+b[0]);}\n  else {\n   const end=b.indexOf(0,1),v=b.subarray(1,end<0?b.length:end).toString('ascii');\n   if(j.action==='read'){\n    const n=Number(v);if(!v||!Number.isFinite(n)||n<0||n>14)err(s,j,'Invalid pH value');\n    else if(s.enabled){s.pH=n;s.last=now;s.history.push({ph:n,time:now});s.history=s.history.slice(-5);s.error=null;s.next=now+1800;if(s.message==='Waiting for readings'||s.message==='Monitoring resumed'||s.message.startsWith('read:'))s.message='Monitoring';\n      const q=s.verification;if(q?.state==='running'&&j.started>=q.started){q.samples.push(n);q.samples=q.samples.slice(-5);if(q.samples.length===5&&Math.max(...q.samples)-Math.min(...q.samples)<=0.02000001){q.mean=q.samples.reduce((a,b)=>a+b,0)/5;q.deviation=Math.abs(q.mean-q.reference);q.state=q.deviation>q.limit+1e-9?'fail':'pass';q.completed=now;s.message=q.state==='pass'?'Verification within selected limit':'Verification outside limit; repeat with fresh buffer and recalibrate if confirmed';}}\n    }\n   }else if(j.action==='temperature'){s.temperature=j.value;s.history=[];s.verification=null;s.error=null;s.message='Temperature applied: '+j.value+' C';s.next=0;}\n   else if(j.action==='status'){const m=/^\\?Cal,([0-3])$/i.exec(v);if(m){s.points=Number(m[1]);s.message='Stored calibration points: '+s.points;s.error=null;}else err(s,j,'Unexpected calibration status: '+v);}\n   else if(j.action==='slope'){const a=v.split(',');if(a.length===4&&/^\\?slope$/i.test(a[0])&&a.slice(1).every(x=>x.trim()&&Number.isFinite(Number(x)))){s.slope={acid:Number(a[1]),base:Number(a[2]),offset:Number(a[3])};s.message='Slope retrieved';s.error=null;}else err(s,j,'Unexpected slope: '+v);}\n   else {s.sequence={mid:1,low:2,high:3}[j.action];s.points=null;s.slope=null;s.history=[];s.verification=null;s.error=null;s.message='Acknowledged '+j.cmd+'; check stored calibration and verify';s.next=0;}\n  }\n }\n}\nif(st.active&&now-st.active.started>12000){const j=st.active;st.active=null;err(st.sensors[j.id-1],j,'Transaction timeout');}\nfor(const s of st.sensors){if(s.verification?.state==='running'&&now-s.verification.started>120000){s.verification.state='timeout';s.message='Verification inconclusive: no stable window in 120 seconds';}}\nsave();dispatch();node.status({fill:st.active?'blue':'green',shape:'dot',text:st.active?'pH '+st.active.id+' '+st.active.cmd:'ready'});return null;\n",
+    "outputs": 2,
+    "noerr": 0,
+    "initialize": "context.set(\"state\", null);",
+    "finalize": "",
+    "libs": [],
+    "x": 690,
+    "y": 320,
+    "wires": [
+      [
+        "0b25f88a9b304b21"
+      ],
+      [
+        "f9bc58a7a3f64373"
+      ]
+    ]
+  },
+  {
+    "id": "0b25f88a9b304b21",
+    "type": "exec",
+    "z": "8739f20cf0a24bb4",
+    "name": "Serialized I2C (no sudo)",
+    "command": "flock -w 2 /tmp/ix-ezo-ph-calibration.lock sh -c",
+    "addpay": "payload",
+    "append": "",
+    "useSpawn": "false",
+    "timer": "8",
+    "winHide": false,
+    "oldrc": false,
+    "x": 1000,
+    "y": 320,
+    "wires": [
+      [
+        "b66c155628b24948"
+      ],
+      [
+        "506f3e49ab1b4993"
+      ],
+      [
+        "5cd8287f69e94aaf"
+      ]
+    ]
+  },
+  {
+    "id": "b66c155628b24948",
+    "type": "change",
+    "z": "8739f20cf0a24bb4",
+    "name": "Tag stdout",
+    "rules": [
+      {
+        "t": "set",
+        "p": "kind",
+        "pt": "msg",
+        "to": "stdout",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "to": "",
+    "reg": false,
+    "x": 1010,
+    "y": 390,
+    "wires": [
+      [
+        "5c8934e5cfaa440f"
+      ]
+    ],
+    "from": ""
+  },
+  {
+    "id": "5cd8287f69e94aaf",
+    "type": "change",
+    "z": "8739f20cf0a24bb4",
+    "name": "Tag rc",
+    "rules": [
+      {
+        "t": "set",
+        "p": "kind",
+        "pt": "msg",
+        "to": "rc",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "to": "",
+    "reg": false,
+    "x": 1010,
+    "y": 450,
+    "wires": [
+      [
+        "5c8934e5cfaa440f"
+      ]
+    ],
+    "from": ""
+  },
+  {
+    "id": "506f3e49ab1b4993",
+    "type": "debug",
+    "z": "8739f20cf0a24bb4",
+    "name": "I2C stderr",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1230,
+    "y": 350,
+    "wires": []
+  },
+  {
+    "id": "f9bc58a7a3f64373",
+    "type": "http response",
+    "z": "8739f20cf0a24bb4",
+    "name": "Return page / JSON",
+    "statusCode": "",
+    "headers": {},
+    "x": 1000,
+    "y": 190,
+    "wires": []
+  }
+]
